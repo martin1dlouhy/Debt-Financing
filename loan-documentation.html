@@ -1,0 +1,2240 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProfiLend - Úvěrová dokumentace</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+    (function(){try{if(localStorage.getItem('daynight-theme')==='carbon'){document.documentElement.classList.add('carbon');}}catch(e){}})();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .app-page {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        /* ─── LIST VIEW ─── */
+        .search-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .search-input-wrapper {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+        .search-input-wrapper svg {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            color: var(--text-secondary);
+            pointer-events: none;
+        }
+        .search-input-wrapper .form-input {
+            padding-left: 40px;
+        }
+        .doc-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .doc-list-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.25rem;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .doc-list-item:hover {
+            border-color: var(--accent);
+            box-shadow: 0 2px 8px var(--accent-glow);
+        }
+        .doc-list-item-info {
+            flex: 1;
+        }
+        .doc-list-item-name {
+            font-weight: 600;
+            font-size: 0.9375rem;
+            color: var(--text-primary);
+        }
+        .doc-list-item-meta {
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+        .doc-list-item-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .doc-list-empty {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-secondary);
+        }
+        .doc-list-empty svg {
+            width: 48px;
+            height: 48px;
+            color: var(--border-color);
+            margin-bottom: 1rem;
+        }
+        .doc-list-empty p {
+            font-size: 0.9375rem;
+            margin-bottom: 0.25rem;
+        }
+        .doc-list-empty small {
+            font-size: 0.8125rem;
+            opacity: 0.7;
+        }
+
+        /* ─── MAIN CONTENT ─── */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        /* ─── HEADER ─── */
+        .app-header {
+            background-color: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-title h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            line-height: 1.15;
+        }
+
+        .profilend-badge {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10B981;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .app-header-left { display: flex; align-items: center; gap: 1rem; }
+        .app-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0;
+        }
+        .app-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        /* ─── CONTENT ─── */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem;
+        }
+
+        /* ─── PIN SCREEN ─── */
+        .pin-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--bg-secondary);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.4s ease;
+        }
+
+        .pin-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .pin-box {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2.5rem;
+            text-align: center;
+            max-width: 360px;
+            width: 90%;
+            box-shadow: var(--shadow-md);
+        }
+
+        .pin-logo {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .pin-logo svg { width: 28px; height: 28px; }
+
+        .pin-box h2 {
+            font-size: 1.375rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .pin-box p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .pin-input-group {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .pin-digit {
+            width: 52px;
+            height: 60px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            transition: var(--transition);
+        }
+
+        .pin-digit:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: var(--bg-primary);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .pin-error {
+            color: var(--danger);
+            font-size: 0.8125rem;
+            font-weight: 600;
+            margin-top: -0.5rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .pin-button {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+        }
+
+        .pin-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.4);
+        }
+
+        /* ─── SECTIONS ─── */
+        .section {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title svg {
+            width: 20px;
+            height: 20px;
+            color: var(--accent);
+        }
+
+        /* ─── FORM ELEMENTS ─── */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .form-group {
+            margin-bottom: 0;
+        }
+
+        .form-group-single {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .form-label.required::after {
+            content: ' *';
+            color: var(--danger);
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 0.9375rem;
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            background-color: var(--bg-primary);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-hint {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            opacity: 0.8;
+            margin-top: 0.25rem;
+        }
+
+        /* Custom select arrow */
+        .form-select {
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%236366F1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.875rem center;
+            padding-right: 2.5rem;
+        }
+
+        /* ─── UPLOAD ZONE ─── */
+        .upload-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            background-color: var(--bg-surface);
+        }
+
+        .upload-zone:hover,
+        .upload-zone.dragover {
+            border-color: var(--accent);
+            background-color: var(--accent-glow);
+        }
+
+        .upload-icon {
+            width: 36px;
+            height: 36px;
+            color: var(--text-secondary);
+            margin: 0 auto 0.5rem;
+        }
+
+        .upload-zone-text {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .upload-zone-text .upload-link {
+            color: var(--accent);
+            font-weight: 600;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .upload-zone-hint {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        /* ─── TEMPLATE LIST ─── */
+        .template-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .template-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.625rem 0.75rem;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+
+        .template-item:hover {
+            border-color: var(--accent);
+        }
+
+        .template-item svg {
+            width: 18px;
+            height: 18px;
+            color: var(--accent);
+            flex-shrink: 0;
+        }
+
+        .template-name {
+            flex: 1;
+            font-weight: 500;
+            color: var(--text-primary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .template-delete {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: var(--transition);
+        }
+
+        .template-delete:hover {
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        /* ─── CHECKBOXES ─── */
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.625rem;
+            cursor: pointer;
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+
+        .checkbox-item:hover {
+            background: var(--accent-light);
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+            pointer-events: none;
+        }
+
+        .check-visual {
+            width: 20px;
+            height: 20px;
+            min-width: 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            background: var(--bg-surface);
+        }
+
+        .check-visual svg {
+            width: 12px;
+            height: 12px;
+            stroke: white;
+            stroke-width: 3;
+            fill: none;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.2s ease;
+        }
+
+        .checkbox-item input:checked + .check-visual {
+            background: var(--accent);
+            border-color: var(--accent);
+            box-shadow: 0 2px 6px var(--accent-glow);
+        }
+
+        .checkbox-item input:checked + .check-visual svg {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .checkbox-item:hover .check-visual {
+            border-color: var(--accent);
+        }
+
+        .checkbox-label {
+            font-size: 0.9375rem;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        /* ─── BUTTONS ─── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            border-radius: 10px;
+            transition: var(--transition);
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+        }
+
+        .btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .btn-generate {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, var(--accent), #4F46E5);
+            color: white;
+            box-shadow: 0 2px 8px var(--accent-glow);
+        }
+
+        .btn-save:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-small {
+            padding: 0.5rem 0.75rem;
+            font-size: 0.8125rem;
+            border-radius: 8px;
+        }
+
+        /* ─── ACTION BAR ─── */
+        .action-bar {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            padding: 1.5rem 2rem;
+            background: var(--bg-primary);
+            border-top: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        /* ─── RESULTS ─── */
+        .result-container {
+            padding: 2rem;
+            display: none;
+        }
+
+        .result-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.25rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            margin-bottom: 0.75rem;
+            transition: var(--transition);
+        }
+
+        .result-card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 2px 8px var(--accent-glow);
+        }
+
+        .result-name {
+            font-size: 0.9375rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .result-name svg {
+            width: 18px;
+            height: 18px;
+            color: var(--success);
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* ─── MODAL ─── */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 5000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .modal-item {
+            padding: 0.875rem 1rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9375rem;
+            font-weight: 500;
+        }
+
+        .modal-item:hover {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        .modal-item-meta {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+            margin-top: 1.5rem;
+        }
+
+        /* ─── TOAST ─── */
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .toast {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.875rem 1.25rem;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            max-width: 360px;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.success { border-left: 3px solid var(--success); }
+        .toast.error { border-left: 3px solid var(--danger); }
+        .toast.info { border-left: 3px solid var(--accent); }
+
+        .toast.exit {
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* ─── SPINNER ─── */
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--border-color);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ─── PROGRESS ─── */
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: var(--bg-surface);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 0.75rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .status-message {
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+
+        /* ─── RESPONSIVE ─── */
+        @media (max-width: 968px) {
+            .app-header {
+                padding: 1.5rem;
+            }
+            .header-title h1 { font-size: 1.5rem; }
+            .form-grid { grid-template-columns: 1fr; }
+            .action-bar { flex-direction: column; }
+            .content { padding: 1.5rem; }
+        }
+
+        @media (max-width: 768px) {
+            .app-container { flex-direction: column; }
+            .sidebar {
+                width: 100%;
+                max-height: 200px;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                display: flex;
+                gap: 20px;
+                overflow-x: auto;
+            }
+            .checkbox-group { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 640px) {
+            .header-controls { width: 100%; }
+            .result-card { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+            .result-actions { width: 100%; }
+            .result-actions .btn { flex: 1; }
+        }
+
+        /* ─── ARES AUTOCOMPLETE ─── */
+        .ares-wrapper { position: relative; }
+        .ares-status { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; pointer-events: none; }
+        .ares-status .ares-spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--border-color); border-top-color: var(--accent); border-radius: 50%; animation: aresSpin 0.6s linear infinite; }
+        .ares-status .ares-ok { color: #2ecc71; font-size: 1.1rem; }
+        .ares-status .ares-fail { color: #e74c3c; font-size: 0.8rem; }
+        .ares-dropdown { position: absolute; top: 100%; left: 0; right: 0; z-index: 100; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 0 0 10px 10px; box-shadow: var(--shadow-md); max-height: 240px; overflow-y: auto; display: none; }
+        .ares-dropdown.open { display: block; }
+        .ares-dropdown-item { padding: 0.625rem 0.75rem; cursor: pointer; border-bottom: 1px solid var(--border-color); transition: background 0.15s; }
+        .ares-dropdown-item:last-child { border-bottom: none; }
+        .ares-dropdown-item:hover { background: var(--accent-glow); }
+        .ares-dropdown-item .ares-item-name { font-weight: 600; font-size: 0.875rem; color: var(--text-primary); }
+        .ares-dropdown-item .ares-item-detail { font-size: 0.75rem; color: var(--text-secondary); margin-top: 2px; }
+        .ares-wrapper .form-input { padding-right: 36px; }
+        @keyframes aresSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .btn.folder-connected {
+            border-color: var(--success);
+            color: var(--success);
+        }
+        .btn.folder-connected svg {
+            stroke: var(--success);
+        }
+    </style>
+</head>
+<body class="app-page">
+    <!-- PIN SCREEN -->
+    <div class="pin-overlay" id="pinOverlay">
+        <div class="pin-box">
+            <div class="pin-logo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+            </div>
+            <h2>ProfiLend</h2>
+            <p>Úvěrová dokumentace — zadejte PIN</p>
+            <div class="pin-input-group">
+                <input type="password" class="pin-digit" maxlength="1" data-pin="0" inputmode="numeric" autofocus>
+                <input type="password" class="pin-digit" maxlength="1" data-pin="1" inputmode="numeric">
+                <input type="password" class="pin-digit" maxlength="1" data-pin="2" inputmode="numeric">
+                <input type="password" class="pin-digit" maxlength="1" data-pin="3" inputmode="numeric">
+            </div>
+            <div class="pin-error" id="pinError">Nesprávný PIN</div>
+            <button class="pin-button" onclick="verifyPin()">Pokračovat</button>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="appContainer" class="app-container" style="display: none;">
+        <!-- NAVIGATION -->
+        <nav class="top-nav">
+            <div class="top-nav-left">
+                <a href="apps.html" class="top-nav-logo">
+                    <div class="logo-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                            <path d="M2 17l10 5 10-5"/>
+                            <path d="M2 12l10 5 10-5"/>
+                        </svg>
+                    </div>
+                    <span>Debt Financing</span>
+                </a>
+                <span class="top-nav-separator"></span>
+                <span class="top-nav-page-title">Loan Documentation</span>
+            </div>
+            <div class="top-nav-right">
+                <div class="theme-toggle">
+                    <button class="theme-btn theme-btn-snow active" onclick="setTheme('snow')" title="Snow (light)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                        </svg>
+                    </button>
+                    <button class="theme-btn theme-btn-carbon" onclick="setTheme('carbon')" title="Carbon (dark)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <div class="app-header">
+                <div class="app-header-left">
+                    <div>
+                        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.25rem;">
+                            <h1 class="app-title">Úvěrová dokumentace</h1>
+                            <span class="profilend-badge">ProfiLend</span>
+                        </div>
+                        <p class="app-subtitle">Generování smluvní dokumentace z Word šablon</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-outline" onclick="connectFolder()" id="btn-folder" title="Připojit složku pro ukládání na disk">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                        <span id="folder-status-text">Připojit složku</span>
+                    </button>
+                    <button class="btn btn-outline" onclick="showView('list')" id="btn-show-list">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                        Přehled
+                    </button>
+                    <button class="btn btn-save" onclick="newDocumentSet()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Nová sada
+                    </button>
+                </div>
+            </div>
+
+            <!-- ===== LIST VIEW ===== -->
+            <div id="view-list" style="display:none;">
+                <div class="search-bar">
+                    <div class="search-input-wrapper">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input type="text" class="form-input" id="search-input" placeholder="Hledat podle názvu klienta..." oninput="filterDocList()">
+                    </div>
+                </div>
+                <div id="doc-list" class="doc-list"></div>
+            </div>
+
+            <!-- ===== FORM VIEW ===== -->
+            <div id="view-form">
+
+            <div class="content" id="formContent">
+                <form id="documentForm" onsubmit="return false;">
+                    <!-- Section 1: Import & Templates -->
+                    <div class="section">
+                        <div class="section-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            Import & Šablony
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <button type="button" class="btn btn-outline" onclick="openImportModal()">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                    Importovat term sheet
+                                </button>
+                            </div>
+                        </div>
+                        <div style="margin-top: 1rem;">
+                            <label class="form-label">Nahrát šablony DOCX</label>
+                            <div class="upload-zone" id="uploadZone">
+                                <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                <div class="upload-zone-text">Přetáhněte soubory nebo <span class="upload-link">klikněte pro výběr</span></div>
+                                <div class="upload-zone-hint">Podporovány jsou soubory .docx (úvěrová smlouva, zástavní smlouva, plná moc)</div>
+                                <input type="file" id="fileInput" accept=".docx" multiple style="display: none;">
+                            </div>
+                        </div>
+                        <div id="templateList" class="template-list"></div>
+
+                        <div style="margin-top: 1rem;">
+                            <label class="form-label">Dokumenty k vygenerování</label>
+                            <div class="checkbox-group" id="documentCheckboxes"></div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Dlužník -->
+                    <div class="section">
+                        <div class="section-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            Dlužník
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group form-group-single">
+                                <label class="form-label required">Úvěrovaný (jméno)</label>
+                                <div class="ares-wrapper" id="ares-wrap-borrower">
+                                    <input type="text" id="uvereovany" class="form-input" placeholder="Jméno dlužníka" autocomplete="off">
+                                    <div class="ares-status" id="ares-status-borrower"></div>
+                                    <div class="ares-dropdown" id="ares-dropdown-borrower"></div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">IČO</label>
+                                <div class="ares-wrapper" id="ares-wrap-ico">
+                                    <input type="text" id="ico" class="form-input" placeholder="12345678" autocomplete="off">
+                                    <div class="ares-status" id="ares-status-ico"></div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Spisová značka</label>
+                                <input type="text" id="spisovaZnacka" class="form-input" placeholder="C 123456">
+                            </div>
+                            <div class="form-group form-group-single">
+                                <label class="form-label">Sídlo</label>
+                                <input type="text" id="sidlo" class="form-input" placeholder="Adresa sídla">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Parametry úvěru -->
+                    <div class="section">
+                        <div class="section-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                            Parametry úvěru
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group form-group-single">
+                                <label class="form-label">Účel úvěru</label>
+                                <input type="text" id="purpose" class="form-input" placeholder="Nákup, refinancování, provozní financování...">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label required">Výše úvěru</label>
+                                <input type="text" id="amount" class="form-input" placeholder="1 000 000" oninput="formatAmount(this)">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Měna</label>
+                                <select id="currency" class="form-select">
+                                    <option value="CZK">CZK</option>
+                                    <option value="EUR">EUR</option>
+                                    <option value="USD">USD</option>
+                                    <option value="PLN">PLN</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Datum čerpání</label>
+                                <input type="date" id="drawdownDate" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Typ čerpání</label>
+                                <select id="drawdownType" class="form-select">
+                                    <option value="Jednorázové">Jednorázové</option>
+                                    <option value="Postupné">Postupné</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Úroková sazba (% p.a.)</label>
+                                <input type="text" id="interest" class="form-input" placeholder="5.5">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Placení úroků</label>
+                                <select id="interestPayment" class="form-select">
+                                    <option value="Měsíční">Měsíční</option>
+                                    <option value="Kvartální">Kvartální</option>
+                                    <option value="Pololetní">Pololetní</option>
+                                    <option value="Roční">Roční</option>
+                                    <option value="Úroky s jistinou k splatnosti">Úroky s jistinou k splatnosti</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Doba splatnosti</label>
+                                <input type="text" id="maturity" class="form-input" placeholder="5">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Jednotka</label>
+                                <select id="maturityUnit" class="form-select">
+                                    <option value="let">let</option>
+                                    <option value="měsíců">měsíců</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Datum splatnosti</label>
+                                <input type="date" id="maturityDate" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Předčasné splacení (pokuta %)</label>
+                                <input type="text" id="earlyRepayment" class="form-input" placeholder="2.0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 4: Poplatky a náklady -->
+                    <div class="section">
+                        <div class="section-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                            Poplatky a náklady
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Poplatek za sjednání</label>
+                                <input type="text" id="originationFee" class="form-input" placeholder="0.5">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Typ</label>
+                                <select id="originationFeeType" class="form-select">
+                                    <option value="%">% z výše</option>
+                                    <option value="fixní">fixní Kč</option>
+                                </select>
+                            </div>
+                            <div class="form-group form-group-single">
+                                <label class="form-label">Ostatní náklady</label>
+                                <input type="text" id="otherCosts" class="form-input" placeholder="0" oninput="formatAmount(this)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 5: Zajištění -->
+                    <div class="section">
+                        <div class="section-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            Zajištění
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Hodnota zajištění</label>
+                                <input type="text" id="collateralValue" class="form-input" placeholder="2 000 000" oninput="formatAmount(this)">
+                            </div>
+                            <div class="form-group form-group-single">
+                                <label class="form-label">Položky zajištění</label>
+                                <textarea id="collateralItems" class="form-textarea" placeholder="Seznam zajišťovacích prostředků (z LV analýzy)"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 6: Dodatečné údaje -->
+                    <div class="section">
+                        <div class="section-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                            Dodatečné údaje
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Jednatel / Zástupce</label>
+                                <input type="text" id="representativeName" class="form-input" placeholder="Jméno">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Funkce</label>
+                                <input type="text" id="representativeRole" class="form-input" placeholder="Jednatel, jednatelka, ředitel">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Kontaktní osoba</label>
+                                <input type="text" id="contactName" class="form-input" placeholder="Jméno">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Telefon</label>
+                                <input type="text" id="contactPhone" class="form-input" placeholder="+420 123 456 789">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">E-mail</label>
+                                <input type="email" id="contactEmail" class="form-input" placeholder="info@company.cz">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Adresa pro doručování</label>
+                                <input type="text" id="deliveryAddress" class="form-input" placeholder="Ulice a číslo, PSČ, město">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Účet dlužníka</label>
+                                <input type="text" id="borrowerAccount" class="form-input" placeholder="123456789/0100">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Banka dlužníka</label>
+                                <input type="text" id="borrowerBank" class="form-input" placeholder="Komerční banka">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Účet věřitele</label>
+                                <input type="text" id="lenderAccount" class="form-input" value="43-1241270217/0100">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Banka věřitele</label>
+                                <input type="text" id="lenderBank" class="form-input" value="Komerční Banka, a.s.">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Odhad č.</label>
+                                <input type="text" id="appraisalRef" class="form-input" placeholder="2024/001234">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Odhadce</label>
+                                <input type="text" id="appraiser" class="form-input" placeholder="Jméno odhadce">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Datum odhadu</label>
+                                <input type="date" id="appraisalDate" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Hodnota odhadu</label>
+                                <input type="text" id="appraisalValue" class="form-input" placeholder="1 950 000" oninput="formatAmount(this)">
+                            </div>
+                            <div class="form-group form-group-single">
+                                <label class="form-label">Existující zástavní právo k výmazu</label>
+                                <textarea id="existingPledge" class="form-textarea" placeholder="Oprávněný a sp.zn. (spisová značka)"></textarea>
+                            </div>
+                            <div class="form-group form-group-single">
+                                <label class="form-label">Vlastníci nemovitostí</label>
+                                <textarea id="propertyOwners" class="form-textarea" placeholder="Jméno vlastníka, výměra nemovitosti"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Úrok z prodlení (%)</label>
+                                <input type="text" id="defaultInterest" class="form-input" value="25">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Pokuta při zesplatnění (%)</label>
+                                <input type="text" id="accelerationPenalty" class="form-input" value="8">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Pokuta za porušení (%)</label>
+                                <input type="text" id="breachPenalty" class="form-input" value="1">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Datum podpisu</label>
+                                <input type="date" id="signDate" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Místo podpisu</label>
+                                <input type="text" id="signPlace" class="form-input" placeholder="Praha">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 7: Poznámky -->
+                    <div class="section">
+                        <div class="section-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                            Poznámky
+                        </div>
+                        <div class="form-group">
+                            <textarea id="notes" class="form-textarea" placeholder="Dodatečné poznámky k dokumentaci"></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- ACTION BAR -->
+            <div class="action-bar">
+                <button class="btn btn-generate" onclick="generateDocuments(false)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+                    Generovat dokumenty
+                </button>
+                <button class="btn btn-save" onclick="generateDocuments(true)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    Generovat se změnami
+                </button>
+                <button class="btn btn-outline" onclick="saveDocumentSet()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                    Uložit
+                </button>
+                <button class="btn btn-outline" onclick="resetForm()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                    Reset
+                </button>
+            </div>
+
+            <!-- RESULTS -->
+            <div class="result-container" id="resultContainer">
+                <div class="section">
+                    <div class="section-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        Vygenerované dokumenty
+                    </div>
+                    <div id="resultsList"></div>
+                    <div style="display: flex; gap: 0.75rem; margin-top: 1rem; flex-wrap: wrap;">
+                        <button class="btn btn-generate" onclick="downloadAllDocuments(false)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            Stáhnout vše (čisté)
+                        </button>
+                        <button class="btn btn-save" onclick="downloadAllDocuments(true)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            Stáhnout vše (se změnami)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div><!-- /view-form -->
+    </main>
+    </div><!-- /appContainer -->
+
+    <!-- IMPORT MODAL -->
+    <div class="modal-overlay" id="importModal">
+        <div class="modal">
+            <h3>Importovat term sheet</h3>
+            <p>Vyberte uložený term sheet pro import dat do formuláře</p>
+            <div id="importList" class="modal-list"></div>
+            <div class="modal-actions">
+                <button class="btn btn-outline btn-small" onclick="closeModal('importModal')">Zavřít</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- FOOTER -->
+    <footer class="app-footer">
+        <p>&copy; 2026 <a href="https://profilend.cz/cs/" target="_blank">ProfiLend</a> — Debt Financing Suite</p>
+    </footer>
+
+    <script>
+        var LOAN_API_BASE = 'https://main-project-production-b048.up.railway.app';
+        /* PIN is verified server-side — no client-side secret */
+        var db = null;
+        var generatedDocuments = {};
+        var folderHandle = null;
+        var selectedTemplates = {};
+        var lastGenerationTracked = false;
+
+        /* ─── NUMBER FORMATTING ─── */
+        function formatAmount(input) {
+            var raw = input.value.replace(/[^\d]/g, '');
+            if (raw === '') { input.value = ''; return; }
+            input.value = parseInt(raw).toLocaleString('cs-CZ');
+        }
+
+        function parseAmount(str) {
+            if (!str) return 0;
+            return parseInt(str.replace(/[^\d]/g, '')) || 0;
+        }
+
+        /* ─── PIN ─── */
+        (function() {
+            var digits = document.querySelectorAll('.pin-digit');
+            digits.forEach(function(digit, i) {
+                digit.addEventListener('input', function() {
+                    if (this.value.length === 1 && i < digits.length - 1) {
+                        digits[i + 1].focus();
+                    }
+                    if (i === digits.length - 1 && this.value.length === 1) {
+                        verifyPin();
+                    }
+                });
+                digit.addEventListener('keydown', function(e) {
+                    if (e.key === 'Backspace' && this.value === '' && i > 0) {
+                        digits[i - 1].focus();
+                    }
+                    if (e.key === 'Enter') {
+                        verifyPin();
+                    }
+                });
+                digit.addEventListener('paste', function(e) {
+                    e.preventDefault();
+                    var pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '');
+                    for (var j = 0; j < Math.min(pasted.length, digits.length); j++) {
+                        digits[j].value = pasted[j];
+                    }
+                    if (pasted.length >= digits.length) verifyPin();
+                    else if (pasted.length > 0) digits[Math.min(pasted.length, digits.length - 1)].focus();
+                });
+            });
+        })();
+
+        function verifyPin() {
+            var digits = document.querySelectorAll('.pin-digit');
+            var pin = '';
+            digits.forEach(function(d) { pin += d.value; });
+            if (pin.length !== 4) return;
+
+            // Disable inputs during verification
+            digits.forEach(function(d) { d.disabled = true; });
+            var pinBtn = document.querySelector('.pin-button');
+            if (pinBtn) { pinBtn.disabled = true; pinBtn.textContent = 'Ověřuji...'; }
+
+            fetch(LOAN_API_BASE + '/api/verify-pin', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ pin: pin })
+            })
+            .then(function(resp) { return resp.json(); })
+            .then(function(data) {
+                if (data.success) {
+                    document.getElementById('pinOverlay').classList.add('hidden');
+                    document.getElementById('appContainer').style.display = '';
+                    digits.forEach(function(d) { d.value = ''; d.disabled = false; });
+                    if (pinBtn) { pinBtn.disabled = false; pinBtn.textContent = 'Pokračovat'; }
+                    initializeApp();
+                } else {
+                    document.getElementById('pinError').textContent = data.error || 'Nesprávný PIN.';
+                    document.getElementById('pinError').style.display = 'block';
+                    digits.forEach(function(d) { d.value = ''; d.disabled = false; });
+                    digits[0].focus();
+                    if (pinBtn) { pinBtn.disabled = false; pinBtn.textContent = 'Pokračovat'; }
+                    setTimeout(function() {
+                        document.getElementById('pinError').style.display = 'none';
+                    }, 3000);
+                }
+            })
+            .catch(function(err) {
+                console.error('PIN verification error:', err);
+                document.getElementById('pinError').textContent = 'Chyba připojení k serveru.';
+                document.getElementById('pinError').style.display = 'block';
+                digits.forEach(function(d) { d.value = ''; d.disabled = false; });
+                digits[0].focus();
+                if (pinBtn) { pinBtn.disabled = false; pinBtn.textContent = 'Pokračovat'; }
+                setTimeout(function() {
+                    document.getElementById('pinError').style.display = 'none';
+                }, 3000);
+            });
+        }
+
+        /* ─── VIEW MANAGEMENT ─── */
+        function showView(view) {
+            document.getElementById('view-form').style.display = view === 'form' ? 'block' : 'none';
+            document.getElementById('view-list').style.display = view === 'list' ? 'block' : 'none';
+            if (view === 'list') renderDocList();
+        }
+
+        function newDocumentSet() {
+            resetForm();
+            showView('form');
+        }
+
+        function saveDocumentSet() {
+            var formData = collectFormData();
+            saveToDb('documents', {
+                formData: formData,
+                generatedAt: new Date().toISOString()
+            }, function(id) {
+                if (id) {
+                    showToast('Sada dokumentů uložena (ID: ' + id + ')', 'success');
+                    renderDocList();
+                    showView('list');
+                } else {
+                    showToast('Chyba při ukládání', 'error');
+                }
+            });
+        }
+
+        function loadDocumentSet(id) {
+            if (!db) return;
+            var transaction = db.transaction(['documents'], 'readonly');
+            var store = transaction.objectStore('documents');
+            var request = store.get(id);
+            request.onsuccess = function() {
+                var doc = request.result;
+                if (doc) {
+                    populateForm(doc.formData);
+                    showView('form');
+                }
+            };
+        }
+
+        function connectFolder() {
+            if ('showDirectoryPicker' in window) {
+                window.showDirectoryPicker()
+                    .then(function(handle) {
+                        folderHandle = handle;
+                        document.getElementById('btn-folder').classList.add('folder-connected');
+                        document.getElementById('folder-status-text').textContent = 'Složka připojena';
+                        showToast('Složka připojena pro ukládání', 'success');
+                    })
+                    .catch(function(err) {
+                        console.log('Folder picker cancelled:', err);
+                    });
+            } else {
+                showToast('File System Access API není podporováno v tomto prohlížeči', 'error');
+            }
+        }
+
+        function downloadAllDocuments(withTrackedChanges) {
+            Object.keys(generatedDocuments).forEach(function(name) {
+                var blob = generatedDocuments[name].docx;
+                var filename = name.endsWith('.docx') ? name : name + '.docx';
+                saveAs(blob, filename);
+            });
+        }
+
+        function downloadDocument(safeName, withTracked) {
+            var blob = generatedDocuments[safeName].docx;
+            var filename = safeName.endsWith('.docx') ? safeName : safeName + '.docx';
+            saveAs(blob, filename);
+        }
+
+        function renderDocList() {
+            getAllFromDB('documents', function(documents) {
+                var container = document.getElementById('doc-list');
+                var searchVal = (document.getElementById('search-input').value || '').toLowerCase();
+
+                var filtered = documents.reverse().filter(function(doc) {
+                    if (!searchVal) return true;
+                    var name = (doc.formData.uvereovany || '').toLowerCase();
+                    return name.indexOf(searchVal) !== -1;
+                });
+
+                if (filtered.length === 0) {
+                    container.innerHTML = '<div class="doc-list-empty">' +
+                        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>' +
+                        '<p>' + (searchVal ? 'Žádné výsledky' : 'Žádné uložené sady') + '</p>' +
+                        '<small>' + (searchVal ? 'Zkuste jiný hledaný výraz' : 'Uložte první sadu dokumentů tlačítkem "Uložit"') + '</small>' +
+                        '</div>';
+                    return;
+                }
+
+                var html = '';
+                filtered.forEach(function(doc) {
+                    var date = new Date(doc.generatedAt);
+                    var dateStr = date.toLocaleDateString('cs-CZ') + ' ' + date.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
+                    var amount = doc.formData.amount || '';
+                    var currency = doc.formData.currency || 'CZK';
+                    var meta = dateStr + (amount ? ' · ' + amount + ' ' + currency : '');
+
+                    html += '<div class="doc-list-item" onclick="loadDocumentSet(' + doc.id + ')">';
+                    html += '<div class="doc-list-item-info">';
+                    html += '<div class="doc-list-item-name">' + escapeHtml(doc.formData.uvereovany || 'Bez názvu') + '</div>';
+                    html += '<div class="doc-list-item-meta">' + meta + '</div>';
+                    html += '</div>';
+                    html += '<div class="doc-list-item-actions">';
+                    html += '<button class="btn btn-outline btn-small" onclick="event.stopPropagation(); deleteDocumentSet(' + doc.id + ')" title="Smazat">';
+                    html += '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+                    html += '</button>';
+                    html += '</div>';
+                    html += '</div>';
+                });
+                container.innerHTML = html;
+            });
+        }
+
+        function filterDocList() {
+            renderDocList();
+        }
+
+        function deleteDocumentSet(id) {
+            if (confirm('Smazat tuto sadu dokumentů?')) {
+                deleteFromDB('documents', id, function(success) {
+                    if (success) {
+                        showToast('Sada smazána', 'success');
+                        renderDocList();
+                    }
+                });
+            }
+        }
+
+        /* ─── INIT ─── */
+        function initializeApp() {
+            openDB();
+            setupEventListeners();
+            initAresAutocomplete();
+        }
+
+        function openDB() {
+            var request = indexedDB.open('loanDocDB', 2);
+            request.onerror = function() {
+                showToast('Chyba připojení k databázi', 'error');
+            };
+            request.onsuccess = function(event) {
+                db = event.target.result;
+                renderTemplateList();
+            };
+            request.onupgradeneeded = function(event) {
+                var database = event.target.result;
+                if (!database.objectStoreNames.contains('documents')) {
+                    database.createObjectStore('documents', { keyPath: 'id', autoIncrement: true });
+                }
+                if (!database.objectStoreNames.contains('templates')) {
+                    database.createObjectStore('templates', { keyPath: 'id', autoIncrement: true });
+                }
+            };
+        }
+
+        function getAllFromDB(storeName, callback) {
+            if (!db) { callback([]); return; }
+            var transaction = db.transaction([storeName], 'readonly');
+            var store = transaction.objectStore(storeName);
+            var request = store.getAll();
+            request.onsuccess = function() { callback(request.result); };
+            request.onerror = function() { callback([]); };
+        }
+
+        function saveToDb(storeName, data, callback) {
+            if (!db) { if (callback) callback(null); return; }
+            var transaction = db.transaction([storeName], 'readwrite');
+            var store = transaction.objectStore(storeName);
+            var request = store.add(data);
+            request.onsuccess = function() { if (callback) callback(request.result); };
+            request.onerror = function() { if (callback) callback(null); };
+        }
+
+        function deleteFromDB(storeName, id, callback) {
+            if (!db) { if (callback) callback(false); return; }
+            var transaction = db.transaction([storeName], 'readwrite');
+            var store = transaction.objectStore(storeName);
+            var request = store.delete(id);
+            request.onsuccess = function() { if (callback) callback(true); };
+            request.onerror = function() { if (callback) callback(false); };
+        }
+
+        /* ─── EVENT LISTENERS ─── */
+        function setupEventListeners() {
+            var uploadZone = document.getElementById('uploadZone');
+            var fileInput = document.getElementById('fileInput');
+
+            uploadZone.addEventListener('click', function() { fileInput.click(); });
+            uploadZone.addEventListener('dragover', function(e) { e.preventDefault(); uploadZone.classList.add('dragover'); });
+            uploadZone.addEventListener('dragleave', function() { uploadZone.classList.remove('dragover'); });
+            uploadZone.addEventListener('drop', function(e) {
+                e.preventDefault();
+                uploadZone.classList.remove('dragover');
+                Array.from(e.dataTransfer.files).forEach(function(file) {
+                    if (file.name.endsWith('.docx')) uploadTemplate(file);
+                });
+            });
+            fileInput.addEventListener('change', function() {
+                Array.from(this.files).forEach(function(file) { uploadTemplate(file); });
+                this.value = '';
+            });
+        }
+
+        /* ─── TEMPLATES ─── */
+        function uploadTemplate(file) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                saveToDb('templates', {
+                    name: file.name,
+                    data: e.target.result,
+                    uploadedAt: new Date().toISOString()
+                }, function(id) {
+                    if (id) {
+                        showToast('Šablona ' + file.name + ' nahrána', 'success');
+                        renderTemplateList();
+                    } else {
+                        showToast('Chyba při nahrávání šablony', 'error');
+                    }
+                });
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function renderTemplateList() {
+            getAllFromDB('templates', function(templates) {
+                var html = '';
+                var checkboxHtml = '';
+                selectedTemplates = {};
+
+                templates.forEach(function(template) {
+                    html += '<div class="template-item">';
+                    html += '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+                    html += '<span class="template-name">' + escapeHtml(template.name) + '</span>';
+                    html += '<button type="button" class="template-delete" onclick="deleteTemplate(' + template.id + ')" title="Smazat šablonu">✕</button>';
+                    html += '</div>';
+
+                    var docName = template.name.replace('.docx', '');
+                    checkboxHtml += '<label class="checkbox-item">';
+                    checkboxHtml += '<input type="checkbox" data-id="' + template.id + '" data-name="' + escapeHtml(docName) + '" onchange="updateSelectedDocs()">';
+                    checkboxHtml += '<span class="check-visual"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>';
+                    checkboxHtml += '<span class="checkbox-label">' + escapeHtml(docName) + '</span>';
+                    checkboxHtml += '</label>';
+                });
+
+                document.getElementById('templateList').innerHTML = html;
+                document.getElementById('documentCheckboxes').innerHTML = checkboxHtml;
+            });
+        }
+
+        function updateSelectedDocs() {
+            selectedTemplates = {};
+            document.querySelectorAll('#documentCheckboxes input[type="checkbox"]:checked').forEach(function(cb) {
+                selectedTemplates[cb.dataset.id] = cb.dataset.name;
+            });
+        }
+
+        function deleteTemplate(id) {
+            if (confirm('Smazat tuto šablonu?')) {
+                deleteFromDB('templates', id, function(success) {
+                    if (success) {
+                        showToast('Šablona smazána', 'success');
+                        renderTemplateList();
+                    }
+                });
+            }
+        }
+
+        /* ─── IMPORT TERM SHEET ─── */
+        function openImportModal() {
+            var termSheetRequest = indexedDB.open('termSheetDB', 1);
+            termSheetRequest.onsuccess = function(event) {
+                var termDb = event.target.result;
+                if (!termDb.objectStoreNames.contains('termSheets')) {
+                    document.getElementById('importList').innerHTML = '<p style="color: var(--text-secondary); padding: 20px; text-align: center;">Žádné uložené term sheety</p>';
+                    document.getElementById('importModal').classList.add('visible');
+                    return;
+                }
+                var transaction = termDb.transaction(['termSheets'], 'readonly');
+                var store = transaction.objectStore('termSheets');
+                var getAllRequest = store.getAll();
+
+                getAllRequest.onsuccess = function() {
+                    var termSheets = getAllRequest.result;
+                    var html = '';
+
+                    if (termSheets.length === 0) {
+                        html = '<p style="color: var(--text-secondary); padding: 20px; text-align: center;">Žádné uložené term sheety</p>';
+                    } else {
+                        termSheets.forEach(function(sheet) {
+                            html += '<div class="modal-item" onclick="importTermSheet(' + sheet.id + ')">';
+                            html += '<strong>' + escapeHtml(sheet.borrowerName || 'Bez jména') + '</strong>';
+                            html += '<div class="modal-item-meta">' + new Date(sheet.createdAt).toLocaleDateString('cs-CZ') + '</div>';
+                            html += '</div>';
+                        });
+                    }
+
+                    document.getElementById('importList').innerHTML = html;
+                    document.getElementById('importModal').classList.add('visible');
+                };
+            };
+            termSheetRequest.onerror = function() {
+                document.getElementById('importList').innerHTML = '<p style="color: var(--text-secondary); padding: 20px; text-align: center;">Žádné uložené term sheety</p>';
+                document.getElementById('importModal').classList.add('visible');
+            };
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('visible');
+        }
+
+        function importTermSheet(id) {
+            var termSheetRequest = indexedDB.open('termSheetDB', 1);
+            termSheetRequest.onsuccess = function(event) {
+                var termDb = event.target.result;
+                var transaction = termDb.transaction(['termSheets'], 'readonly');
+                var store = transaction.objectStore('termSheets');
+                var getRequest = store.get(id);
+
+                getRequest.onsuccess = function() {
+                    var sheet = getRequest.result;
+                    if (sheet) {
+                        populateForm(sheet);
+                        closeModal('importModal');
+                        showToast('Term sheet importován', 'success');
+                    }
+                };
+            };
+        }
+
+        /* ─── FORM ─── */
+        function populateForm(data) {
+            document.getElementById('uvereovany').value = data.uvereovany || data.borrowerName || '';
+            document.getElementById('ico').value = data.ico || '';
+            document.getElementById('spisovaZnacka').value = data.spisovaZnacka || '';
+            document.getElementById('sidlo').value = data.sidlo || '';
+            document.getElementById('purpose').value = data.purpose || '';
+            var amtEl = document.getElementById('amount');
+            amtEl.value = data.amount || '';
+            if (amtEl.value) formatAmount(amtEl);
+            document.getElementById('currency').value = data.currency || 'CZK';
+            document.getElementById('drawdownDate').value = data.drawdownDate || '';
+            document.getElementById('drawdownType').value = data.drawdownType || 'Jednorázové';
+            document.getElementById('interest').value = data.interest || '';
+            document.getElementById('interestPayment').value = data.interestPayment || 'Měsíční';
+            document.getElementById('maturity').value = data.maturity || '';
+            document.getElementById('maturityUnit').value = data.maturityUnit || 'let';
+            document.getElementById('maturityDate').value = data.maturityDate || '';
+            document.getElementById('earlyRepayment').value = data.earlyRepayment || '';
+            document.getElementById('originationFee').value = data.originationFee || '';
+            document.getElementById('originationFeeType').value = data.originationFeeType || '%';
+            var otherEl = document.getElementById('otherCosts');
+            otherEl.value = data.otherCosts || '';
+            if (otherEl.value) formatAmount(otherEl);
+            var collEl = document.getElementById('collateralValue');
+            collEl.value = data.collateralValue || '';
+            if (collEl.value) formatAmount(collEl);
+            document.getElementById('collateralItems').value = data.collateralItems || '';
+            document.getElementById('representativeName').value = data.representativeName || '';
+            document.getElementById('representativeRole').value = data.representativeRole || '';
+            document.getElementById('contactName').value = data.contactName || '';
+            document.getElementById('contactPhone').value = data.contactPhone || '';
+            document.getElementById('contactEmail').value = data.contactEmail || '';
+            document.getElementById('deliveryAddress').value = data.deliveryAddress || '';
+            document.getElementById('borrowerAccount').value = data.borrowerAccount || '';
+            document.getElementById('borrowerBank').value = data.borrowerBank || '';
+            document.getElementById('lenderAccount').value = data.lenderAccount || '43-1241270217/0100';
+            document.getElementById('lenderBank').value = data.lenderBank || 'Komerční Banka, a.s.';
+            document.getElementById('appraisalRef').value = data.appraisalRef || '';
+            document.getElementById('appraiser').value = data.appraiser || '';
+            document.getElementById('appraisalDate').value = data.appraisalDate || '';
+            var apprEl = document.getElementById('appraisalValue');
+            apprEl.value = data.appraisalValue || '';
+            if (apprEl.value) formatAmount(apprEl);
+            document.getElementById('existingPledge').value = data.existingPledge || '';
+            document.getElementById('propertyOwners').value = data.propertyOwners || '';
+            document.getElementById('defaultInterest').value = data.defaultInterest || '25';
+            document.getElementById('accelerationPenalty').value = data.accelerationPenalty || '8';
+            document.getElementById('breachPenalty').value = data.breachPenalty || '1';
+            document.getElementById('signDate').value = data.signDate || '';
+            document.getElementById('signPlace').value = data.signPlace || '';
+            document.getElementById('notes').value = data.notes || '';
+        }
+
+        function collectFormData() {
+            return {
+                uvereovany: document.getElementById('uvereovany').value,
+                ico: document.getElementById('ico').value,
+                spisovaZnacka: document.getElementById('spisovaZnacka').value,
+                sidlo: document.getElementById('sidlo').value,
+                purpose: document.getElementById('purpose').value,
+                amount: document.getElementById('amount').value,
+                currency: document.getElementById('currency').value,
+                drawdownDate: document.getElementById('drawdownDate').value,
+                drawdownType: document.getElementById('drawdownType').value,
+                interest: document.getElementById('interest').value,
+                interestPayment: document.getElementById('interestPayment').value,
+                maturity: document.getElementById('maturity').value,
+                maturityUnit: document.getElementById('maturityUnit').value,
+                maturityDate: document.getElementById('maturityDate').value,
+                earlyRepayment: document.getElementById('earlyRepayment').value,
+                originationFee: document.getElementById('originationFee').value,
+                originationFeeType: document.getElementById('originationFeeType').value,
+                otherCosts: document.getElementById('otherCosts').value,
+                collateralValue: document.getElementById('collateralValue').value,
+                collateralItems: document.getElementById('collateralItems').value,
+                representativeName: document.getElementById('representativeName').value,
+                representativeRole: document.getElementById('representativeRole').value,
+                contactName: document.getElementById('contactName').value,
+                contactPhone: document.getElementById('contactPhone').value,
+                contactEmail: document.getElementById('contactEmail').value,
+                deliveryAddress: document.getElementById('deliveryAddress').value,
+                borrowerAccount: document.getElementById('borrowerAccount').value,
+                borrowerBank: document.getElementById('borrowerBank').value,
+                lenderAccount: document.getElementById('lenderAccount').value,
+                lenderBank: document.getElementById('lenderBank').value,
+                appraisalRef: document.getElementById('appraisalRef').value,
+                appraiser: document.getElementById('appraiser').value,
+                appraisalDate: document.getElementById('appraisalDate').value,
+                appraisalValue: document.getElementById('appraisalValue').value,
+                existingPledge: document.getElementById('existingPledge').value,
+                propertyOwners: document.getElementById('propertyOwners').value,
+                defaultInterest: document.getElementById('defaultInterest').value,
+                accelerationPenalty: document.getElementById('accelerationPenalty').value,
+                breachPenalty: document.getElementById('breachPenalty').value,
+                signDate: document.getElementById('signDate').value,
+                signPlace: document.getElementById('signPlace').value,
+                notes: document.getElementById('notes').value
+            };
+        }
+
+        function resetForm() {
+            if (confirm('Opravdu resetovat formulář?')) {
+                document.getElementById('documentForm').reset();
+                document.getElementById('lenderAccount').value = '43-1241270217/0100';
+                document.getElementById('lenderBank').value = 'Komerční Banka, a.s.';
+                document.getElementById('defaultInterest').value = '25';
+                document.getElementById('accelerationPenalty').value = '8';
+                document.getElementById('breachPenalty').value = '1';
+                selectedTemplates = {};
+                document.querySelectorAll('#documentCheckboxes input[type="checkbox"]').forEach(function(cb) {
+                    cb.checked = false;
+                });
+                showToast('Formulář resetován', 'info');
+            }
+        }
+
+        /* ─── GENERATE DOCUMENTS ─── */
+        function generateDocuments(withTrackedChanges) {
+            updateSelectedDocs();
+
+            if (!document.getElementById('uvereovany').value) {
+                showToast('Vyplňte jméno dlužníka', 'error');
+                return;
+            }
+            if (!document.getElementById('amount').value) {
+                showToast('Vyplňte výši úvěru', 'error');
+                return;
+            }
+            if (Object.keys(selectedTemplates).length === 0) {
+                showToast('Vyberte alespoň jednu šablonu', 'error');
+                return;
+            }
+
+            generatedDocuments = {};
+            lastGenerationTracked = withTrackedChanges;
+            document.getElementById('resultContainer').style.display = 'none';
+
+            var formData = collectFormData();
+            var templateIds = Object.keys(selectedTemplates);
+            var processed = 0;
+            var total = templateIds.length;
+
+            showToast('Generuji ' + total + ' dokument' + (total > 1 ? 'y' : '') + '...', 'info');
+
+            templateIds.forEach(function(templateId) {
+                var templateName = selectedTemplates[templateId];
+                getAllFromDB('templates', function(templates) {
+                    var template = templates.find(function(t) { return t.id.toString() === templateId; });
+                    if (template) {
+                        processTemplate(template, formData, withTrackedChanges, function(result) {
+                            if (result.success) {
+                                generatedDocuments[templateName] = result;
+                            } else {
+                                showToast('Chyba při generování ' + templateName, 'error');
+                            }
+                            processed++;
+                            if (processed === total) {
+                                displayResults();
+                                if (Object.keys(generatedDocuments).length > 0) saveDocumentSet();
+                            }
+                        });
+                    }
+                });
+            });
+        }
+
+        function processTemplate(template, formData, withTrackedChanges, callback) {
+            var extracted = extractDocxText(template.data);
+
+            var payload = {
+                templateText: extracted.text,
+                formData: formData,
+                templateName: template.name,
+                withTrackedChanges: withTrackedChanges
+            };
+
+            fetch(LOAN_API_BASE + '/api/generate-loan-doc', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(function(response) { return response.json(); })
+            .then(function(data) {
+                if (data.replacements) {
+                    var newXml = withTrackedChanges
+                        ? applyReplacementsWithTracking(extracted.xml, data.replacements)
+                        : applyReplacements(extracted.xml, data.replacements);
+
+                    var newDocx = repackDocx(extracted.zip, newXml);
+                    callback({ success: true, docx: newDocx, filename: template.name });
+                } else {
+                    callback({ success: false });
+                }
+            })
+            .catch(function(error) {
+                console.error('API Error:', error);
+                callback({ success: false });
+            });
+        }
+
+        function extractDocxText(arrayBuffer) {
+            var zip = new PizZip(arrayBuffer);
+            var xml = zip.file('word/document.xml').asText();
+            var text = xml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+            return { xml: xml, text: text, zip: zip };
+        }
+
+        function applyReplacements(originalXml, replacements) {
+            var xml = originalXml;
+            replacements.forEach(function(r) { xml = xml.split(r.find).join(r.replace); });
+            return xml;
+        }
+
+        function applyReplacementsWithTracking(originalXml, replacements) {
+            var xml = originalXml;
+            var date = new Date().toISOString();
+            var id = 0;
+            replacements.forEach(function(r) {
+                var find = escapeXml(r.find);
+                var replace = escapeXml(r.replace);
+                var del = '<w:del w:id="' + (id * 2) + '" w:author="Claude" w:date="' + date + '"><w:r><w:delText>' + find + '</w:delText></w:r></w:del>';
+                var ins = '<w:ins w:id="' + (id * 2 + 1) + '" w:author="Claude" w:date="' + date + '"><w:r><w:t>' + replace + '</w:t></w:r></w:ins>';
+                xml = xml.split(r.find).join(del + ins);
+                id++;
+            });
+            return xml;
+        }
+
+        function repackDocx(zip, newXml) {
+            zip.file('word/document.xml', newXml);
+            return zip.generate({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+        }
+
+        /* ─── RESULTS ─── */
+        function displayResults() {
+            var html = '';
+            Object.keys(generatedDocuments).forEach(function(name) {
+                var safeName = name.replace(/'/g, "\\'");
+                html += '<div class="result-card">';
+                html += '<div class="result-name">';
+                html += '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+                html += escapeHtml(name);
+                html += '</div>';
+                html += '<div class="result-actions">';
+                html += '<button class="btn btn-outline btn-small" onclick="downloadDocument(\'' + safeName + '\', ' + lastGenerationTracked + ')">';
+                html += '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+                html += 'Stáhnout';
+                html += '</button>';
+                html += '</div>';
+                html += '</div>';
+            });
+            document.getElementById('resultsList').innerHTML = html;
+            document.getElementById('resultContainer').style.display = 'block';
+            showToast('Dokumenty vygenerovány', 'success');
+        }
+
+        function saveToDisk() {
+            if (!folderHandle) { showToast('Nejdřív připojte složku', 'error'); return; }
+
+            Object.keys(generatedDocuments).forEach(function(name) {
+                var blob = generatedDocuments[name].docx;
+                var filename = name.endsWith('.docx') ? name : name + '.docx';
+                folderHandle.getFileHandle(filename, { create: true }).then(function(fileHandle) {
+                    return fileHandle.createWritable();
+                }).then(function(writable) {
+                    return writable.write(blob).then(function() { return writable.close(); });
+                }).then(function() {
+                    showToast(filename + ' uložen na disk', 'success');
+                }).catch(function() {
+                    showToast('Chyba při ukládání: ' + filename, 'error');
+                });
+            });
+        }
+
+        /* Theme je řešen přes script.js (setTheme) */
+
+        /* ─── TOAST ─── */
+        function showToast(message, type) {
+            var container = document.getElementById('toastContainer');
+            var toast = document.createElement('div');
+            toast.className = 'toast ' + (type || 'info');
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(function() {
+                toast.classList.add('exit');
+                setTimeout(function() { toast.remove(); }, 300);
+            }, 3000);
+        }
+
+        /* ─── UTILS ─── */
+        function escapeHtml(text) {
+            var map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+        }
+
+        function escapeXml(text) {
+            return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+        }
+
+        /* ─── ARES AUTOCOMPLETE ─── */
+        var aresDebounceTimer = null;
+        var aresAbortController = null;
+
+        function initAresAutocomplete() {
+            var icoInput = document.getElementById('ico');
+            var borrowerInput = document.getElementById('uvereovany');
+
+            icoInput.addEventListener('input', function() {
+                var val = this.value.replace(/\s/g, '');
+                if (/^\d{8}$/.test(val)) {
+                    aresLookupByICO(val);
+                } else {
+                    setAresStatus('ico', '');
+                }
+            });
+
+            borrowerInput.addEventListener('input', function() {
+                var val = this.value.trim();
+                if (aresDebounceTimer) clearTimeout(aresDebounceTimer);
+                if (val.length < 3) {
+                    closeAresDropdown();
+                    setAresStatus('borrower', '');
+                    return;
+                }
+                setAresStatus('borrower', 'loading');
+                aresDebounceTimer = setTimeout(function() {
+                    aresSearchByName(val);
+                }, 500);
+            });
+
+            document.addEventListener('click', function(e) {
+                var wrap = document.getElementById('ares-wrap-borrower');
+                if (wrap && !wrap.contains(e.target)) {
+                    closeAresDropdown();
+                }
+            });
+        }
+
+        async function aresLookupByICO(ico) {
+            if (aresAbortController) aresAbortController.abort();
+            aresAbortController = new AbortController();
+            setAresStatus('ico', 'loading');
+            try {
+                var response = await fetch('/api/ares?ico=' + encodeURIComponent(ico), {
+                    signal: aresAbortController.signal
+                });
+                var result = await response.json();
+                if (result.success && result.data && result.data.length > 0) {
+                    fillAresData(result.data[0]);
+                    setAresStatus('ico', 'ok');
+                } else {
+                    setAresStatus('ico', 'fail');
+                }
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    console.error('ARES ICO lookup error:', err);
+                    setAresStatus('ico', 'fail');
+                }
+            }
+        }
+
+        async function aresSearchByName(name) {
+            if (aresAbortController) aresAbortController.abort();
+            aresAbortController = new AbortController();
+            try {
+                var response = await fetch('/api/ares?name=' + encodeURIComponent(name), {
+                    signal: aresAbortController.signal
+                });
+                var result = await response.json();
+                if (result.success && result.data && result.data.length > 0) {
+                    renderAresDropdown(result.data);
+                    setAresStatus('borrower', '');
+                } else {
+                    closeAresDropdown();
+                    setAresStatus('borrower', 'fail');
+                }
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    console.error('ARES name search error:', err);
+                    setAresStatus('borrower', 'fail');
+                }
+            }
+        }
+
+        var aresLastResults = [];
+
+        function renderAresDropdown(subjects) {
+            aresLastResults = subjects;
+            var dropdown = document.getElementById('ares-dropdown-borrower');
+            var html = '';
+            subjects.forEach(function(subj, idx) {
+                var detailParts = [];
+                if (subj.ico) detailParts.push('IČO: ' + escapeHtml(subj.ico));
+                if (subj.sidlo) detailParts.push(escapeHtml(subj.sidlo));
+                html += '<div class="ares-dropdown-item" data-ares-idx="' + idx + '">' +
+                        '<div class="ares-item-name">' + escapeHtml(subj.nazev || '') + '</div>' +
+                        '<div class="ares-item-detail">' + detailParts.join(' · ') + '</div>' +
+                        '</div>';
+            });
+            dropdown.innerHTML = html;
+            dropdown.classList.add('open');
+
+            dropdown.querySelectorAll('.ares-dropdown-item').forEach(function(item) {
+                item.addEventListener('click', function() {
+                    var idx = parseInt(this.getAttribute('data-ares-idx'));
+                    var data = aresLastResults[idx];
+                    if (data) {
+                        fillAresData(data);
+                        closeAresDropdown();
+                        setAresStatus('borrower', 'ok');
+                    }
+                });
+            });
+        }
+
+        function closeAresDropdown() {
+            var dropdown = document.getElementById('ares-dropdown-borrower');
+            if (dropdown) {
+                dropdown.classList.remove('open');
+                dropdown.innerHTML = '';
+            }
+        }
+
+        function fillAresData(subj) {
+            if (subj.nazev) document.getElementById('uvereovany').value = subj.nazev;
+            if (subj.ico) document.getElementById('ico').value = subj.ico;
+            if (subj.spisovaZnacka) document.getElementById('hivatalaZnacka').value = subj.spisovaZnacka;
+            if (subj.sidlo) document.getElementById('sidlo').value = subj.sidlo;
+        }
+
+        function setAresStatus(field, state) {
+            var el = document.getElementById('ares-status-' + field);
+            if (!el) return;
+            if (state === 'loading') {
+                el.innerHTML = '<span class="ares-spinner"></span>';
+            } else if (state === 'ok') {
+                el.innerHTML = '<span class="ares-ok">✓</span>';
+                setTimeout(function() { if (el.querySelector('.ares-ok')) el.innerHTML = ''; }, 3000);
+            } else if (state === 'fail') {
+                el.innerHTML = '<span class="ares-fail">Nenalezeno</span>';
+                setTimeout(function() { if (el.querySelector('.ares-fail')) el.innerHTML = ''; }, 3000);
+            } else {
+                el.innerHTML = '';
+            }
+        }
+
+        window.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal-overlay')) {
+                e.target.classList.remove('visible');
+            }
+        });
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "debt-financing",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "@anthropic-ai/sdk": "^0.39.0"
+  }
+}

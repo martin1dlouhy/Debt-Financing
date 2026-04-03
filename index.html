@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Debt Financing — ProfiLend</title>
-    <meta name="description" content="Profesionální nástroje pro dluhové financování. Real Estate Valuator, Term Sheet Creator, Loan Documentation.">
+    <script>
+        (function(){try{if(localStorage.getItem('daynight-theme')==='carbon'){document.documentElement.classList.add('carbon');}}catch(e){}})();
+    </script>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body class="landing-page">
@@ -23,124 +25,35 @@
                 <span>Debt Financing</span>
             </a>
             <div class="nav-links">
-                <a href="#features">Funkce</a>
-                <a href="#apps">Aplikace</a>
-                <a href="apps.html" class="nav-cta">Otevřít aplikace</a>
+                <div class="theme-toggle">
+                    <button class="theme-btn theme-btn-snow" onclick="setTheme('snow')" title="Snow (light)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                        </svg>
+                    </button>
+                    <button class="theme-btn theme-btn-carbon active" onclick="setTheme('carbon')" title="Carbon (dark)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                        </svg>
+                    </button>
+                </div>
             </div>
         </div>
     </nav>
 
-    <!-- Hero Section -->
-    <section class="hero">
-        <div class="hero-badge">
-            <span class="hero-badge-dot"></span>
-            ProfiLend Debt Financing Suite
-        </div>
+    <!-- Hero — minimal -->
+    <section class="hero hero-compact">
         <h1>
-            Profesionální nástroje pro
-            <span class="gradient-text">dluhové financování</span>
+            <span class="gradient-text">Debt Financing</span>
         </h1>
-        <p>
-            Komplexní sada aplikací pro oceňování nemovitostí, tvorbu term sheetů
-            a správu úvěrové dokumentace. Vše na jednom místě.
-        </p>
-        <div class="hero-buttons">
-            <a href="apps.html" class="btn-glow">
-                Začít pracovat
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="5" y1="12" x2="19" y2="12"/>
-                    <polyline points="12 5 19 12 12 19"/>
-                </svg>
-            </a>
-            <a href="#apps" class="btn-outline-light">
-                Prozkoumat aplikace
-            </a>
-        </div>
+        <p>ProfiLend Suite</p>
     </section>
 
-    <!-- Features Section -->
-    <section id="features" class="landing-section">
-        <div class="landing-section-header">
-            <h2>Proč Debt Financing?</h2>
-            <p>Nástroje navržené pro profesionály v oblasti investic a dluhového financování</p>
-        </div>
-        <div class="features-grid">
-            <div class="feature-card">
-                <div class="feature-icon indigo">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#818CF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                    </svg>
-                </div>
-                <h3>Bezpečnost dat</h3>
-                <p>Šifrovaná klientská data, server-side PIN ověření a bezpečnostní HTTP hlavičky. Vaše data jsou v bezpečí.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon violet">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10"/>
-                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
-                        <line x1="12" y1="17" x2="12.01" y2="17"/>
-                    </svg>
-                </div>
-                <h3>AI-powered analýzy</h3>
-                <p>Integrovaná umělá inteligence pro generování promptů, parsing dokumentů a automatizaci pracovních postupů.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon blue">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                        <polyline points="14 2 14 8 20 8"/>
-                        <line x1="16" y1="13" x2="8" y2="13"/>
-                        <line x1="16" y1="17" x2="8" y2="17"/>
-                        <polyline points="10 9 9 9 8 9"/>
-                    </svg>
-                </div>
-                <h3>DOCX generování</h3>
-                <p>Automatické vytváření profesionálních dokumentů — term sheety, úvěrová dokumentace, ocenění nemovitostí.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon indigo">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#818CF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
-                        <line x1="8" y1="21" x2="16" y2="21"/>
-                        <line x1="12" y1="17" x2="12" y2="21"/>
-                    </svg>
-                </div>
-                <h3>Light &amp; Dark Mode</h3>
-                <p>Přepínatelné téma Snow/Carbon pro pohodlnou práci v jakýchkoli podmínkách. Automaticky si zapamatuje vaši volbu.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon violet">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
-                        <line x1="12" y1="22.08" x2="12" y2="12"/>
-                    </svg>
-                </div>
-                <h3>Lokální úložiště</h3>
-                <p>Data uložena přímo ve vašem prohlížeči pomocí IndexedDB. Šifrovaná, bez potřeby externího serveru pro ukládání.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon blue">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-                    </svg>
-                </div>
-                <h3>ARES &amp; LV integrace</h3>
-                <p>Přímé napojení na ARES (české IČO) a parsing listů vlastnictví pro automatické vyplnění dokumentů.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Apps Section -->
-    <section id="apps" class="landing-section">
-        <div class="landing-section-header">
-            <h2>Aplikace</h2>
-            <p>Tři specializované nástroje pro každou fázi dluhového financování</p>
-        </div>
+    <!-- Apps — the main content -->
+    <section class="landing-section">
         <div class="app-cards-grid">
             <!-- Real Estate Valuator -->
-            <div class="app-card">
+            <a href="real-estate-valuator.html" class="app-card app-card-clickable">
                 <div class="app-card-header">
                     <div class="app-icon indigo">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -151,23 +64,15 @@
                     <span class="app-badge live">Live</span>
                 </div>
                 <h3 class="app-card-title">Real Estate Valuator</h3>
-                <p class="app-card-desc">6-krokový wizard pro generování AI promptů pro oceňování nemovitostí. Integrace s OneDrive a Claude AI.</p>
                 <div class="app-card-tags">
                     <span class="tag">AI</span>
                     <span class="tag">Nemovitosti</span>
                     <span class="tag">OneDrive</span>
                 </div>
-                <a href="real-estate-valuator.html" class="app-card-link">
-                    Otevřít
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="5" y1="12" x2="19" y2="12"/>
-                        <polyline points="12 5 19 12 12 19"/>
-                    </svg>
-                </a>
-            </div>
+            </a>
 
             <!-- Term Sheet Creator -->
-            <div class="app-card">
+            <a href="termsheet-creator.html" class="app-card app-card-clickable">
                 <div class="app-card-header">
                     <div class="app-icon violet">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -180,23 +85,15 @@
                     <span class="app-badge live">Live</span>
                 </div>
                 <h3 class="app-card-title">Term Sheet Creator</h3>
-                <p class="app-card-desc">Generátor term sheetů v DOCX formátu s ARES napojením, LV parsingem a PIN ochranou.</p>
                 <div class="app-card-tags">
                     <span class="tag">DOCX</span>
                     <span class="tag">ARES</span>
                     <span class="tag">LV Parser</span>
                 </div>
-                <a href="termsheet-creator.html" class="app-card-link">
-                    Otevřít
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="5" y1="12" x2="19" y2="12"/>
-                        <polyline points="12 5 19 12 12 19"/>
-                    </svg>
-                </a>
-            </div>
+            </a>
 
             <!-- Loan Documentation -->
-            <div class="app-card">
+            <a href="loan-documentation.html" class="app-card app-card-clickable">
                 <div class="app-card-header">
                     <div class="app-icon blue">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -207,30 +104,22 @@
                     <span class="app-badge live">Live</span>
                 </div>
                 <h3 class="app-card-title">Loan Documentation</h3>
-                <p class="app-card-desc">Vytváření a správa úvěrové dokumentace. Kompletní workflow od zadání po finální dokument.</p>
                 <div class="app-card-tags">
                     <span class="tag">Dokumenty</span>
                     <span class="tag">Workflow</span>
                     <span class="tag">IndexedDB</span>
                 </div>
-                <a href="loan-documentation.html" class="app-card-link">
-                    Otevřít
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="5" y1="12" x2="19" y2="12"/>
-                        <polyline points="12 5 19 12 12 19"/>
-                    </svg>
-                </a>
-            </div>
+            </a>
         </div>
     </section>
 
-    <!-- Footer -->
+    <!-- Footer — minimal -->
     <footer class="landing-footer">
         <div class="landing-footer-content">
-            <p>&copy; 2026 <a href="https://profilend.cz/cs/" target="_blank">ProfiLend</a> — Debt Financing Suite</p>
-            <p>Built with care by Martin Dlouhý</p>
+            <p>&copy; 2026 <a href="https://profilend.cz/cs/" target="_blank">ProfiLend</a></p>
         </div>
     </footer>
 
+    <script src="script.js"></script>
 </body>
 </html>

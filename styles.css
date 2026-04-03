@@ -101,31 +101,43 @@ button {
 }
 
 /* ========================================
-   LANDING PAGE — Dark Fintech Hero
+   LANDING PAGE — DayNight Support
    ======================================== */
 
+/* DEFAULT (Snow / Light) */
 .landing-page {
-    background: #0B0F1A;
+    background: var(--bg-secondary);
     min-height: 100vh;
-    color: #F1F5F9;
+    color: var(--text-primary);
     overflow-x: hidden;
 }
 
-/* Animated gradient background */
 .landing-page::before {
     content: '';
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+        radial-gradient(ellipse at 20% 50%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, rgba(139, 92, 246, 0.06) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 80%, rgba(99, 102, 241, 0.04) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+    animation: pulseGlow 8s ease-in-out infinite;
+}
+
+/* CARBON (Dark) — original fintech style */
+.carbon .landing-page,
+.landing-page.carbon {
+    background: #0B0F1A;
+    color: #F1F5F9;
+}
+
+.carbon .landing-page::before,
+.landing-page.carbon::before {
     background:
         radial-gradient(ellipse at 20% 50%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
         radial-gradient(ellipse at 80% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
         radial-gradient(ellipse at 50% 80%, rgba(99, 102, 241, 0.08) 0%, transparent 50%);
-    pointer-events: none;
-    z-index: 0;
-    animation: pulseGlow 8s ease-in-out infinite;
 }
 
 .landing-page > * {
@@ -225,6 +237,20 @@ button {
     text-align: center;
     max-width: 900px;
     margin: 0 auto;
+}
+
+.hero.hero-compact {
+    padding: 8rem 2rem 2rem;
+}
+
+.hero.hero-compact h1 {
+    font-size: 3rem;
+    margin-bottom: 0.5rem;
+}
+
+.hero.hero-compact p {
+    font-size: 1rem;
+    margin-bottom: 0;
 }
 
 .hero-badge {
@@ -458,6 +484,12 @@ button {
     opacity: 1;
 }
 
+a.app-card-clickable {
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+}
+
 .app-card-header {
     display: flex;
     align-items: center;
@@ -590,6 +622,120 @@ button {
 
 .landing-footer a:hover {
     color: #A78BFA;
+}
+
+/* ========================================
+   LANDING PAGE — Light Mode (Snow) Overrides
+   When html does NOT have .carbon class
+   ======================================== */
+
+html:not(.carbon) .landing-nav {
+    background: rgba(255, 255, 255, 0.85);
+    border-bottom: 1px solid var(--border-color);
+}
+
+html:not(.carbon) .landing-nav .logo {
+    color: var(--text-primary);
+}
+
+html:not(.carbon) .landing-nav .logo:hover {
+    color: #6366F1;
+}
+
+html:not(.carbon) .landing-nav .nav-links a {
+    color: var(--text-secondary);
+}
+
+html:not(.carbon) .landing-nav .nav-links a:hover {
+    color: var(--text-primary);
+}
+
+html:not(.carbon) .hero h1 {
+    color: var(--text-primary);
+}
+
+html:not(.carbon) .hero .gradient-text {
+    background: linear-gradient(135deg, #6366F1, #8B5CF6, #A78BFA, #6366F1);
+    background-size: 300% 300%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradientShift 6s ease infinite;
+}
+
+html:not(.carbon) .hero p {
+    color: var(--text-secondary);
+}
+
+html:not(.carbon) .btn-outline-light {
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+html:not(.carbon) .btn-outline-light:hover {
+    border-color: #6366F1;
+    color: #6366F1;
+}
+
+html:not(.carbon) .landing-section-header h2 {
+    color: var(--text-primary);
+}
+
+html:not(.carbon) .landing-section-header p {
+    color: var(--text-secondary);
+}
+
+html:not(.carbon) .feature-card {
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+}
+
+html:not(.carbon) .feature-card:hover {
+    border-color: rgba(99, 102, 241, 0.4);
+    box-shadow: 0 8px 30px rgba(99, 102, 241, 0.1);
+}
+
+html:not(.carbon) .feature-card h3 {
+    color: var(--text-primary);
+}
+
+html:not(.carbon) .feature-card p {
+    color: var(--text-secondary);
+}
+
+html:not(.carbon) .app-card {
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+}
+
+html:not(.carbon) .app-card:hover {
+    border-color: rgba(99, 102, 241, 0.4);
+    box-shadow: 0 8px 30px rgba(99, 102, 241, 0.1);
+}
+
+html:not(.carbon) .app-card-title {
+    color: var(--text-primary);
+}
+
+html:not(.carbon) .app-card-desc {
+    color: var(--text-secondary);
+}
+
+html:not(.carbon) .app-badge.live {
+    background: rgba(34, 197, 94, 0.1);
+    color: #16A34A;
+}
+
+html:not(.carbon) .landing-footer {
+    border-top: 1px solid var(--border-color);
+}
+
+html:not(.carbon) .landing-footer p {
+    color: var(--text-secondary);
+}
+
+html:not(.carbon) .landing-footer a {
+    color: #6366F1;
 }
 
 /* ========================================
